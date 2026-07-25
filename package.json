@@ -1,0 +1,10 @@
+{
+  "name": "3pl-space-management",
+  "version": "1.0.0",
+  "description": "Root workspace config for 3PL Space Management",
+  "scripts": {
+    "dev": "npm run dev --prefix frontend",
+    "backend": "npm start --prefix backend",
+    "frontend": "npm run dev --prefix frontend"
+  }
+}

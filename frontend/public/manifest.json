@@ -1,0 +1,22 @@
+{
+  "short_name": "3PL Space",
+  "name": "3PL Space Management",
+  "description": "Progressive Web App for 3PL Warehouse Space Management",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "type": "image/png",
+      "sizes": "192x192"
+    },
+    {
+      "src": "icon-512.png",
+      "type": "image/png",
+      "sizes": "512x512"
+    }
+  ],
+  "start_url": "/",
+  "background_color": "#0f1e2e",
+  "theme_color": "#0891b2",
+  "display": "standalone",
+  "orientation": "portrait"
+}
