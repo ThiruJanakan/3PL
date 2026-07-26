@@ -90,7 +90,7 @@ export default function Dashboard({ providers, movements }) {
       <div className="card">
         <div className="hd">
           <h2>Capacity by 3PL</h2>
-          <p class="hint">Stored today against your contracted pallet and CBM capacity.</p>
+          <p className="hint">Stored today against your contracted pallet and CBM capacity.</p>
         </div>
         <div className="bd tight">
           {providers.length === 0 ? (

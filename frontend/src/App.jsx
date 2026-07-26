@@ -1,10 +1,12 @@
 import React, { useState, useEffect } from 'react';
+import { Sparkles } from 'lucide-react';
 import api from './utils/api';
 import Sidebar from './components/Sidebar';
 import Dashboard from './components/Dashboard';
 import Movements from './components/Movements';
 import Providers from './components/Providers';
 import Reports from './components/Reports';
+import Profile from './components/Profile';
 import Login from './components/Login';
 import OfflineNotice from './components/OfflineNotice';
 
@@ -133,6 +135,15 @@ export default function App() {
     setIsAuthenticated(true);
   };
 
+  // Keep user state + cached user in sync after a profile update
+  const handleUserUpdate = (updatedUser) => {
+    setCurrentUser((prev) => {
+      const merged = { ...prev, ...updatedUser };
+      localStorage.setItem('tpl_space_user', JSON.stringify(merged));
+      return merged;
+    });
+  };
+
   const handleLogout = () => {
     localStorage.removeItem('tpl_space_token');
     localStorage.removeItem('tpl_space_user');
@@ -175,6 +186,14 @@ export default function App() {
         );
       case 'rep':
         return <Reports providers={providers} movements={movements} settings={settings} />;
+      case 'profile':
+        return (
+          <Profile
+            currentUser={currentUser}
+            onUserUpdate={handleUserUpdate}
+            showToast={showToast}
+          />
+        );
       default:
         return <Dashboard providers={providers} movements={movements} />;
     }
@@ -192,7 +211,7 @@ export default function App() {
         {!isOnline && <OfflineNotice />}
         
         {toast && (
-          <div className="toast-container">
+          <div className="toast-container" role="status" aria-live="polite">
             <div className={`toast ${toast.type}`}>
               <span>{toast.message}</span>
             </div>
@@ -202,7 +221,8 @@ export default function App() {
         {installPrompt && !installDismissed && (
           <div className="install-banner noprint">
             <span className="install-banner-text">
-              ✨ Add 3PL Space to your home screen for quick standalone and offline access!
+              <Sparkles size={16} aria-hidden="true" style={{ verticalAlign: '-3px', marginRight: '6px' }} />
+              Add 3PL Space to your home screen for quick standalone and offline access!
             </span>
             <div style={{ display: 'flex', gap: '8px' }}>
               <button 
@@ -233,12 +253,14 @@ export default function App() {
               {activeTab === 'move' && 'Inbound / Outbound'}
               {activeTab === 'prov' && '3PL Companies'}
               {activeTab === 'rep' && 'Reports'}
+              {activeTab === 'profile' && 'Profile & Settings'}
             </h1>
             <div className="sub">
               {activeTab === 'dash' && 'Live space across your 3PL warehouses'}
               {activeTab === 'move' && 'Register pallet movements in and out'}
               {activeTab === 'prov' && 'Manage your 3PLs and contracted capacity'}
               {activeTab === 'rep' && 'Monthly and financial-year quarterly reports'}
+              {activeTab === 'profile' && 'Manage your account email and password'}
             </div>
           </div>
           <div className="spacer"></div>

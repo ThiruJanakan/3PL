@@ -10,13 +10,16 @@
   --line: #e2e8f0;
   --line2: #f1f5f9;
   --muted: #64748b;
-  --muted2: #94a3b8;
+  --muted2: #6b7280;   /* darkened from #94a3b8 to meet WCAG AA (4.5:1) as text */
+  --muted-icon: #94a3b8; /* decorative-only muted tone for large icons */
   --txt: #0f172a;
-  
+
   /* Primary Cyan Accent */
   --accent: #06b6d4;
   --accent-d: #0891b2;
   --accent-dd: #0e7490;
+  --primary: #0891b2;   /* alias used by some components (was undefined) */
+  --focus-ring: 0 0 0 3px rgba(6, 182, 212, 0.45);
   --accent-soft: #ecfeff;
   --accent-tint: #f0fdfa;
   
@@ -68,6 +71,43 @@ html, body, #root {
 .num {
   font-family: var(--mono);
   font-variant-numeric: tabular-nums;
+}
+
+/* Keyboard focus visibility (Accessibility — CRITICAL).
+   Mouse users see no ring; keyboard users get a clear, consistent one. */
+:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+  border-radius: 8px;
+}
+
+a:focus-visible,
+button:focus-visible,
+.btn:focus-visible,
+.mini:focus-visible,
+nav button:focus-visible,
+.seg button:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+/* Sidebar sits on a dark gradient — use a light ring so it stays visible. */
+nav button:focus-visible,
+aside .foot button:focus-visible {
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.65);
+}
+
+/* Respect users who ask for less motion (skill checklist).
+   Keeps functional opacity/color transitions, kills large movement/animation. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
 
 /* App container */
@@ -375,6 +415,20 @@ button {
 .mini.danger:hover {
   background: var(--danger-soft);
   border-color: var(--danger);
+}
+
+/* On touch devices, grow small controls to a comfortable tap target (~44px).
+   Desktop/mouse layout stays dense and unchanged. */
+@media (pointer: coarse) {
+  .mini {
+    min-height: 40px;
+    padding: 8px 14px;
+    font-size: 13px;
+  }
+  .co-bar select,
+  .co-bar input {
+    min-height: 40px;
+  }
 }
 
 /* Card layout */
@@ -1215,4 +1269,114 @@ tbody tr:hover {
     transform: translateY(0);
     opacity: 1;
   }
+}
+
+/* Keyboard focus ring — placed last and with :not(:disabled) so it wins over
+   the colored .btn variants' own box-shadow (equal specificity, later wins).
+   The subtle drop-shadow is preserved alongside the ring for depth. */
+.btn:focus-visible:not(:disabled),
+.btn.primary:focus-visible:not(:disabled),
+.btn.green:focus-visible:not(:disabled),
+.mini:focus-visible:not(:disabled) {
+  box-shadow: var(--focus-ring), var(--shadow-sm);
+}
+
+/* ---------- Profile & Settings ---------- */
+.profile-avatar {
+  width: 56px;
+  height: 56px;
+  border-radius: 16px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  background: linear-gradient(135deg, var(--accent), var(--accent-dd));
+  box-shadow: 0 8px 16px rgba(6, 182, 212, 0.3);
+}
+
+.field-hint {
+  font-size: 12px;
+  color: var(--muted);
+  margin: 6px 0 0;
+}
+
+.field-error {
+  background: var(--danger-soft);
+  color: #b91c1c;
+  border: 1px solid #fecaca;
+  padding: 10px 14px;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 500;
+  margin: 4px 0 0;
+}
+
+/* Password input with inline show/hide toggle */
+.pw-wrap {
+  position: relative;
+}
+
+.pw-wrap input {
+  padding-right: 42px;
+}
+
+.pw-toggle {
+  position: absolute;
+  top: 50%;
+  right: 6px;
+  transform: translateY(-50%);
+  width: 32px;
+  height: 32px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  background: none;
+  color: var(--muted);
+  cursor: pointer;
+  border-radius: 8px;
+  transition: var(--transition);
+}
+
+.pw-toggle:hover {
+  color: var(--accent-dd);
+  background: var(--accent-soft);
+}
+
+/* Live password requirement checklist */
+.pw-rules {
+  list-style: none;
+  margin: 4px 0 0;
+  padding: 12px 16px;
+  background: #f8fafc;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.pw-rules li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12.5px;
+  color: var(--muted);
+  transition: var(--transition);
+}
+
+.pw-rules li svg {
+  color: var(--muted2);
+  flex-shrink: 0;
+  transition: var(--transition);
+}
+
+.pw-rules li.ok {
+  color: var(--ok);
+  font-weight: 600;
+}
+
+.pw-rules li.ok svg {
+  color: var(--ok);
 }

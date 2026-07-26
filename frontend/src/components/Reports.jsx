@@ -621,13 +621,6 @@ export default function Reports({ providers, movements, settings }) {
           <div className="card">
             <div className="hd" style={{ display: 'flex', alignItems: 'baseline', gap: '12px', flexWrap: 'wrap' }}>
               <h2>{r.label}</h2>
-              <div className="spacer"></div>
-              <div className="noprint">
-                <button className="btn green" onClick={handleExport}>
-                  <FileSpreadsheet size={16} />
-                  Export to Excel
-                </button>
-              </div>
             </div>
             <div className="bd">
               <div className="chartbox">

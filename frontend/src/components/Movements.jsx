@@ -140,7 +140,7 @@ export default function Movements({ providers, movements, onRefreshData, showToa
       <div className="card noprint">
         <div className="hd">
           <h2>{editId ? 'Edit movement record' : 'Register a movement'}</h2>
-          <p class="hint">Record pallets going into or out of a 3PL, with batch, box count and CBM.</p>
+          <p className="hint">Record pallets going into or out of a 3PL, with batch, box count and CBM.</p>
         </div>
         <div className="bd tight">
           <form onSubmit={handleSave}>
@@ -355,9 +355,9 @@ export default function Movements({ providers, movements, onRefreshData, showToa
                         <td className="r num">{fmt(m.boxes)}</td>
                         <td className="r num">{fmtC(m.cbm)}</td>
                         <td className="noprint r" style={{ whiteSpace: 'nowrap' }}>
-                          <button className="mini" onClick={() => handleEdit(m)}>Edit</button>
+                          <button className="mini" onClick={() => handleEdit(m)} aria-label="Edit this movement">Edit</button>
                           {' '}
-                          <button className="mini danger" onClick={() => handleDelete(m.id)}>Del</button>
+                          <button className="mini danger" onClick={() => handleDelete(m.id)} aria-label="Delete this movement">Del</button>
                         </td>
                       </tr>
                     );

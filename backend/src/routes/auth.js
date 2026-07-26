@@ -41,7 +41,7 @@ router.post('/login', async (req, res) => {
     res.json({
       message: 'Login successful',
       token,
-      user: { id: user.id, username: user.username }
+      user: { id: user.id, username: user.username, email: user.email }
     });
   } catch (error) {
     console.error('Login error:', error);
@@ -49,9 +49,114 @@ router.post('/login', async (req, res) => {
   }
 });
 
-// GET /api/auth/me - Get Current User
-router.get('/me', authenticateToken, (req, res) => {
-  res.json({ user: req.user });
+// GET /api/auth/me - Get Current User (fresh from DB, includes email)
+router.get('/me', authenticateToken, async (req, res) => {
+  try {
+    const users = await db.query(
+      'SELECT id, username, email, created_at FROM users WHERE id = $1',
+      [req.user.id]
+    );
+    if (users.length === 0) {
+      return res.status(404).json({ error: 'User not found.' });
+    }
+    res.json({ user: users[0] });
+  } catch (error) {
+    console.error('Get current user error:', error);
+    res.status(500).json({ error: 'Failed to load user profile.' });
+  }
+});
+
+// PUT /api/auth/profile - Update account email (requires current password)
+router.put('/profile', authenticateToken, async (req, res) => {
+  const { email, currentPassword } = req.body;
+
+  if (!email || !currentPassword) {
+    return res.status(400).json({ error: 'Email and current password are required.' });
+  }
+
+  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  if (!emailRegex.test(email.trim())) {
+    return res.status(400).json({ error: 'Please enter a valid email address.' });
+  }
+
+  try {
+    const users = await db.query('SELECT * FROM users WHERE id = $1', [req.user.id]);
+    if (users.length === 0) {
+      return res.status(404).json({ error: 'User not found.' });
+    }
+
+    const user = users[0];
+
+    // Confirm identity with the current password before changing account data
+    const validPassword = await bcrypt.compare(currentPassword, user.password_hash);
+    if (!validPassword) {
+      return res.status(401).json({ error: 'Current password is incorrect.' });
+    }
+
+    // Ensure the new email is not already used by another account
+    const existing = await db.query(
+      'SELECT id FROM users WHERE email = $1 AND id <> $2',
+      [email.trim(), req.user.id]
+    );
+    if (existing.length > 0) {
+      return res.status(409).json({ error: 'That email address is already in use.' });
+    }
+
+    const updated = await db.query(
+      'UPDATE users SET email = $1 WHERE id = $2 RETURNING id, username, email',
+      [email.trim(), req.user.id]
+    );
+
+    res.json({ message: 'Email address updated successfully.', user: updated[0] });
+  } catch (error) {
+    console.error('Update profile error:', error);
+    res.status(500).json({ error: 'Failed to update profile.' });
+  }
+});
+
+// PUT /api/auth/password - Change password while logged in (requires current password)
+router.put('/password', authenticateToken, async (req, res) => {
+  const { currentPassword, newPassword } = req.body;
+
+  if (!currentPassword || !newPassword) {
+    return res.status(400).json({ error: 'Current and new passwords are required.' });
+  }
+
+  if (newPassword.length < 6) {
+    return res.status(400).json({ error: 'New password must be at least 6 characters long.' });
+  }
+
+  try {
+    const users = await db.query('SELECT * FROM users WHERE id = $1', [req.user.id]);
+    if (users.length === 0) {
+      return res.status(404).json({ error: 'User not found.' });
+    }
+
+    const user = users[0];
+
+    const validPassword = await bcrypt.compare(currentPassword, user.password_hash);
+    if (!validPassword) {
+      return res.status(401).json({ error: 'Current password is incorrect.' });
+    }
+
+    const samePassword = await bcrypt.compare(newPassword, user.password_hash);
+    if (samePassword) {
+      return res.status(400).json({ error: 'New password must be different from your current password.' });
+    }
+
+    const salt = await bcrypt.genSalt(10);
+    const hashedPassword = await bcrypt.hash(newPassword, salt);
+
+    await db.query(
+      'UPDATE users SET password_hash = $1 WHERE id = $2',
+      [hashedPassword, req.user.id]
+    );
+
+    res.json({ message: 'Password changed successfully.' });
+  } catch (error) {
+    console.error('Change password error:', error);
+    res.status(500).json({ error: 'Failed to change password.' });
+  }
 });
 
 // POST /api/auth/forgot-password - Request recovery code

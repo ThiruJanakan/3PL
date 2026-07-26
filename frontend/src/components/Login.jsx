@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import api from '../utils/api';
-import { Package } from 'lucide-react';
+import { Package, KeyRound, Eye, EyeOff } from 'lucide-react';
 
 export default function Login({ onLoginSuccess }) {
   const [view, setView] = useState('login'); // 'login' | 'forgot' | 'reset'
@@ -17,6 +17,10 @@ export default function Login({ onLoginSuccess }) {
   // Custom modal dialog states
   const [showCodeModal, setShowCodeModal] = useState(false);
   const [modalCode, setModalCode] = useState('');
+
+  // Password visibility toggles
+  const [showPassword, setShowPassword] = useState(false);
+  const [showResetPw, setShowResetPw] = useState(false);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -136,7 +140,9 @@ export default function Login({ onLoginSuccess }) {
     return (
       <div className="modal-overlay">
         <div className="modal-card">
-          <div className="modal-icon">🔑</div>
+          <div className="modal-icon" aria-hidden="true">
+            <KeyRound size={32} color="var(--accent-d)" />
+          </div>
           <div className="modal-header">
             <h3>Security Reset Code</h3>
             <p>Gmail SMTP is running in developer sandbox mode. Use the 6-digit recovery code below to reset your password:</p>
@@ -189,6 +195,7 @@ export default function Login({ onLoginSuccess }) {
                 id="email"
                 type="email"
                 placeholder="thirujanakan@gmail.com"
+                autoComplete="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 disabled={loading}
@@ -242,8 +249,10 @@ export default function Login({ onLoginSuccess }) {
               <input
                 id="code"
                 type="text"
+                inputMode="numeric"
                 maxLength="6"
                 placeholder="e.g. 123456"
+                autoComplete="one-time-code"
                 value={code}
                 onChange={(e) => setCode(e.target.value)}
                 disabled={loading}
@@ -253,22 +262,35 @@ export default function Login({ onLoginSuccess }) {
 
             <div className="form-group">
               <label className="f" htmlFor="newPassword">New Password</label>
-              <input
-                id="newPassword"
-                type="password"
-                placeholder="Minimum 6 characters"
-                value={newPassword}
-                onChange={(e) => setNewPassword(e.target.value)}
-                disabled={loading}
-              />
+              <div className="pw-wrap">
+                <input
+                  id="newPassword"
+                  type={showResetPw ? 'text' : 'password'}
+                  placeholder="Minimum 6 characters"
+                  autoComplete="new-password"
+                  value={newPassword}
+                  onChange={(e) => setNewPassword(e.target.value)}
+                  disabled={loading}
+                />
+                <button
+                  type="button"
+                  className="pw-toggle"
+                  onClick={() => setShowResetPw((v) => !v)}
+                  aria-label={showResetPw ? 'Hide passwords' : 'Show passwords'}
+                  tabIndex={-1}
+                >
+                  {showResetPw ? <EyeOff size={16} /> : <Eye size={16} />}
+                </button>
+              </div>
             </div>
 
             <div className="form-group" style={{ marginBottom: '24px' }}>
               <label className="f" htmlFor="confirmPassword">Confirm New Password</label>
               <input
                 id="confirmPassword"
-                type="password"
+                type={showResetPw ? 'text' : 'password'}
                 placeholder="••••••••"
+                autoComplete="new-password"
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
                 disabled={loading}
@@ -326,6 +348,7 @@ export default function Login({ onLoginSuccess }) {
               id="username"
               type="text"
               placeholder="e.g. admin"
+              autoComplete="username"
               value={username}
               onChange={(e) => setUsername(e.target.value)}
               disabled={loading}
@@ -335,14 +358,26 @@ export default function Login({ onLoginSuccess }) {
 
           <div className="form-group" style={{ marginBottom: '12px' }}>
             <label className="f" htmlFor="password">Password</label>
-            <input
-              id="password"
-              type="password"
-              placeholder="••••••••"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              disabled={loading}
-            />
+            <div className="pw-wrap">
+              <input
+                id="password"
+                type={showPassword ? 'text' : 'password'}
+                placeholder="••••••••"
+                autoComplete="current-password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                disabled={loading}
+              />
+              <button
+                type="button"
+                className="pw-toggle"
+                onClick={() => setShowPassword((v) => !v)}
+                aria-label={showPassword ? 'Hide password' : 'Show password'}
+                tabIndex={-1}
+              >
+                {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+              </button>
+            </div>
           </div>
 
           <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: '24px' }}>

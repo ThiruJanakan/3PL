@@ -1,11 +1,12 @@
 import React from 'react';
 import { 
-  LayoutDashboard, 
-  ArrowLeftRight, 
-  Building2, 
-  BarChart3, 
-  LogOut, 
-  Package
+  LayoutDashboard,
+  ArrowLeftRight,
+  Building2,
+  BarChart3,
+  LogOut,
+  Package,
+  UserCog
 } from 'lucide-react';
 
 export default function Sidebar({ activeTab, setActiveTab, onLogout }) {
@@ -44,12 +45,21 @@ export default function Sidebar({ activeTab, setActiveTab, onLogout }) {
           <Building2 />
           3PL Companies
         </button>
-        <button 
-          className={activeTab === 'rep' ? 'active' : ''} 
+        <button
+          className={activeTab === 'rep' ? 'active' : ''}
           onClick={() => setActiveTab('rep')}
         >
           <BarChart3 />
           Reports
+        </button>
+
+        <div className="lbl">Account</div>
+        <button
+          className={activeTab === 'profile' ? 'active' : ''}
+          onClick={() => setActiveTab('profile')}
+        >
+          <UserCog />
+          Profile & Settings
         </button>
       </nav>
 
