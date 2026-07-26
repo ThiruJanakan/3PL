@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Sparkles } from 'lucide-react';
+import { Sparkles, Menu, LogOut } from 'lucide-react';
 import api from './utils/api';
 import Sidebar from './components/Sidebar';
 import Dashboard from './components/Dashboard';
@@ -14,6 +14,7 @@ export default function App() {
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [currentUser, setCurrentUser] = useState(null);
   const [activeTab, setActiveTab] = useState('dash');
+  const [navOpen, setNavOpen] = useState(false);
   
   // Data lists
   const [providers, setProviders] = useState([]);
@@ -91,6 +92,18 @@ export default function App() {
       refreshData();
     }
   }, [isAuthenticated]);
+
+  // Mobile drawer: lock body scroll and close on Escape while open
+  useEffect(() => {
+    if (!navOpen) return;
+    const onKey = (e) => { if (e.key === 'Escape') setNavOpen(false); };
+    window.addEventListener('keydown', onKey);
+    document.body.style.overflow = 'hidden';
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      document.body.style.overflow = '';
+    };
+  }, [navOpen]);
 
   // 3. Online status listeners
   useEffect(() => {
@@ -201,10 +214,12 @@ export default function App() {
 
   return (
     <div className="app">
-      <Sidebar 
-        activeTab={activeTab} 
-        setActiveTab={setActiveTab} 
-        onLogout={handleLogout}
+      <Sidebar
+        activeTab={activeTab}
+        setActiveTab={setActiveTab}
+        onLogout={() => { setNavOpen(false); handleLogout(); }}
+        isOpen={navOpen}
+        onClose={() => setNavOpen(false)}
       />
       
       <main>
@@ -247,7 +262,15 @@ export default function App() {
         )}
         
         <div className="topbar">
-          <div>
+          <button
+            className="menu-btn"
+            onClick={() => setNavOpen(true)}
+            aria-label="Open navigation menu"
+            aria-expanded={navOpen}
+          >
+            <Menu size={22} />
+          </button>
+          <div className="topbar-titles">
             <h1>
               {activeTab === 'dash' && 'Dashboard'}
               {activeTab === 'move' && 'Inbound / Outbound'}
@@ -268,13 +291,21 @@ export default function App() {
             <span className="chip">
               <span className="dot"></span>
               <span>
-                {providers.length > 0 
+                {providers.length > 0
                   ? `${movements.reduce((acc, m) => acc + (m.type === 'in' ? 1 : -1) * (m.pallets || 0), 0).toLocaleString()} pallets stored`
                   : '0 pallets stored'
                 }
               </span>
             </span>
           )}
+          <button
+            className="topbar-logout"
+            onClick={() => { setNavOpen(false); handleLogout(); }}
+            aria-label="Log out"
+            title="Log out"
+          >
+            <LogOut size={20} />
+          </button>
         </div>
 
         <div className="wrap">
